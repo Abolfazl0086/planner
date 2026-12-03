@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>برنامه‌ریز شمسی</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#0f7c85">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#1b2a41;--mut:#6b7785;--line:#e1e6e2;--brand:#0f7c85;--hol:#c0392b;--p3:#c0392b;--p2:#e08a00;--p1:#26418f;--p0:#9aa5b1}
+@media(prefers-color-scheme:dark){:root{--bg:#0f171d;--card:#18232b;--ink:#e8eef2;--mut:#8fa0ad;--line:#27343e;--brand:#2bb3bd;--hol:#ff7a6b;--p1:#7f9cff}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.app{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:22px;font-weight:800;margin:4px 0 12px}
+.tabs,.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.tabs button{flex:1;padding:9px 6px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font:600 15px inherit;font-family:inherit;cursor:pointer}
+.tabs button.on{color:var(--brand);border-color:var(--brand)}
+.chips button{white-space:nowrap;padding:5px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-family:inherit;font-size:13px;cursor:pointer}
+.chips button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:14px;display:grid;gap:8px}
+input,select{font-family:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+#title{font-size:16px}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row select{flex:1;min-width:70px}
+.add{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px;font:600 15px inherit;font-family:inherit;cursor:pointer}
+.task{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--p0);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.task.p1{border-inline-start-color:var(--p1)}.task.p2{border-inline-start-color:var(--p2)}.task.p3{border-inline-start-color:var(--p3)}
+.ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);background:none;cursor:pointer;flex:none;color:#fff;font-size:13px;line-height:1}
+.done .ck{background:var(--brand);border-color:var(--brand)}
+.done .tt{text-decoration:line-through;color:var(--mut)}
+.tx{flex:1;min-width:0}.tt{overflow-wrap:anywhere}
+.meta{font-size:12px;color:var(--mut)}.late{color:var(--hol)}
+.del{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
+.empty{text-align:center;color:var(--mut);padding:28px 0}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:12px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:800}
+.ch button{border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer;padding:4px 12px}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.g .w{font-size:12px;color:var(--mut);padding:4px 0}.g .w:last-child{color:var(--hol)}
+.dy{aspect-ratio:1;border:0;border-radius:8px;background:none;color:var(--ink);font-family:inherit;font-size:14px;cursor:pointer;position:relative}
+.dy.hol{color:var(--hol)}.dy.today{outline:2px solid var(--brand)}.dy.sel{background:var(--brand);color:#fff}
+.dy i{position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--p2)}
+.sh{font-weight:600;margin:6px 2px}.hn{color:var(--hol);font-size:12px;font-weight:400}
+footer{margin-top:20px;display:flex;gap:8px;justify-content:center;font-size:12px}
+footer button{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:8px;padding:6px 12px;font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1 id="hd">برنامه‌ریز</h1>
+<div class="tabs" id="tabs"></div>
+<div class="chips" id="chips"></div>
+<form id="f">
+<input id="title" placeholder="کار جدید را بنویس…" autocomplete="off" required>
+<div class="row"><select id="fy"></select><select id="fm"></select><select id="fd"></select></div>
+<div class="row"><select id="fp"><option value="0">بدون اولویت</option><option value="1">اولویت کم</option><option value="2">اولویت متوسط</option><option value="3">اولویت زیاد</option></select><select id="fj"></select></div>
+<button class="add">افزودن کار</button>
+</form>
+<div id="main"></div>
+<footer><button id="ex">خروجی پشتیبان</button><button id="im">ورود پشتیبان</button><button id="np">پروژه جدید</button></footer>
+<input type="file" id="fi" accept=".json" hidden>
+</div>
+<script>
+// ---- Jalali conversion ----
+function g2j(gy,gm,gd){var m=[0,31,59,90,120,151,181,212,243,273,304,334],y2=gm>2?gy+1:gy,
+days=355666+365*gy+~~((y2+3)/4)-~~((y2+99)/100)+~~((y2+399)/400)+gd+m[gm-1],jy=-1595+33*~~(days/12053);days%=12053;
+jy+=4*~~(days/1461);days%=1461;if(days>365){jy+=~~((days-1)/365);days=(days-1)%365}
+return[jy,days<186?1+~~(days/31):7+~~((days-186)/30),1+(days<186?days%31:(days-186)%30)]}
+function j2g(jy,jm,jd){jy+=1595;var days=-355668+365*jy+~~(jy/33)*8+~~(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:((jm-7)*30)+186),
+gy=400*~~(days/146097);days%=146097;if(days>36524){gy+=100*~~(--days/36524);days%=36524;if(days>=365)days++}
+gy+=4*~~(days/1461);days%=1461;if(days>365){gy+=~~((days-1)/365);days=(days-1)%365}
+var gd=days+1,L=(gy%4==0&&gy%100!=0)||gy%400==0,s=[0,31,L?29:28,31,30,31,30,31,31,30,31,30,31],gm;
+for(gm=0;gm<13&&gd>s[gm];gm++)gd-=s[gm];return[gy,gm,gd]}
+// ---- helpers ----
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const WD=['ش','ی','د','س','چ','پ','ج'],HOL=['1/1','1/2','1/3','1/4','1/12','1/13','3/14','3/15','11/22','12/29'];
+const iso=(y,m,d)=>`${y}-${pad(m)}-${pad(d)}`,jIso=(y,m,d)=>iso(...j2g(y,m,d));
+const toJ=s=>g2j(...s.split('-').map(Number)),dnum=(y,m,d)=>{const g=j2g(y,m,d);return Date.UTC(g[0],g[1]-1,g[2])/864e5};
+const mlen=(y,m)=>m<=6?31:m<=11?30:dnum(y+1,1,1)-dnum(y,12,1);
+const now=()=>{const d=new Date();return iso(d.getFullYear(),d.getMonth()+1,d.getDate())};
+const addDays=(s,n)=>{const[a,b,c]=s.split('-').map(Number),d=new Date(Date.UTC(a,b-1,c+n));return iso(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())};
+const fmt=s=>{const[y,m,d]=toJ(s);return fa(d)+' '+MN[m-1]};
+const isHol=s=>{const[y,m,d]=toJ(s),[a,b,c]=s.split('-').map(Number);return new Date(Date.UTC(a,b-1,c)).getUTCDay()==5||HOL.includes(m+'/'+d)};
+// ---- state ----
+let S={tasks:[],projects:['شخصی','کار','درس'],view:'today',proj:'',sel:now(),cal:toJ(now()).slice(0,2)};
+try{Object.assign(S,JSON.parse(localStorage.getItem('planner')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('planner',JSON.stringify(S))}catch(e){}};
+// ---- form ----
+const JY=toJ(now())[0];
+$('#fy').innerHTML='<option value="">بدون تاریخ</option>'+[-1,0,1,2,3].map(i=>`<option value="${JY+i}">${fa(JY+i)}</option>`).join('');
+$('#fm').innerHTML=MN.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('');
+$('#fd').innerHTML=Array.from({length:31},(_,i)=>`<option value="${i+1}">${fa(i+1)}</option>`).join('');
+function setFD(s){if(!s){$('#fy').value='';}else{const[y,m,d]=toJ(s);$('#fy').value=y;$('#fm').value=m;$('#fd').value=d}
+$('#fm').disabled=$('#fd').disabled=!$('#fy').value}
+function getFD(){const y=+$('#fy').value;if(!y)return'';const m=+$('#fm').value;return jIso(y,m,Math.min(+$('#fd').value,mlen(y,m)))}
+$('#fy').onchange=()=>{$('#fm').disabled=$('#fd').disabled=!$('#fy').value};
+$('#f').onsubmit=e=>{e.preventDefault();const t=$('#title').value.trim();if(!t)return;
+S.tasks.push({id:Date.now(),t,d:getFD(),p:+$('#fp').value,pr:$('#fj').value,done:false});
+$('#title').value='';save();render()};
+// ---- render ----
+const VIEWS=[['today','امروز'],['week','هفت روز'],['cal','تقویم'],['all','همه']];
+function render(){
+$('#hd').textContent=S.view=='cal'?'':'برنامه‌ریز';$('#hd').hidden=S.view=='cal';
+$('#tabs').innerHTML=VIEWS.map(([k,n])=>`<button data-v="${k}" class="${S.view==k?'on':''}">${n}</button>`).join('');
+$('#chips').innerHTML=['',...S.projects].map(p=>`<button data-p="${esc(p)}" class="${S.proj==p?'on':''}">${p?esc(p):'همه پروژه‌ها'}</button>`).join('');
+$('#fj').innerHTML=S.projects.map(p=>`<option>${esc(p)}</option>`).join('');
+if(S.proj)$('#fj').value=S.proj;
+const today=now();let list=S.tasks.filter(t=>!S.proj||t.pr==S.proj),h='';
+if(S.view=='today')list=list.filter(t=>t.d&&t.d<=today&&(!t.done||t.d==today));
+else if(S.view=='week')list=list.filter(t=>t.d>today&&t.d<=addDays(today,7));
+else if(S.view=='cal'){h=calHtml();list=list.filter(t=>t.d==S.sel);
+const hn=isHol(S.sel)&&HOL.includes(toJ(S.sel)[1]+'/'+toJ(S.sel)[2])?' <span class="hn">تعطیل رسمی</span>':'';h+=`<div class="sh">${fmt(S.sel)}${hn}</div>`}
+list.sort((a,b)=>a.done-b.done||(a.d||'9').localeCompare(b.d||'9')||b.p-a.p);
+h+=list.length?list.map(t=>`<div class="task p${t.p} ${t.done?'done':''}"><button class="ck" data-k="${t.id}" aria-label="انجام شد">${t.done?'✓':''}</button><div class="tx"><div class="tt">${esc(t.t)}</div><div class="meta">${t.d?`<span class="${!t.done&&t.d<today?'late':''}">${fmt(t.d)}</span> · `:''}${esc(t.pr)}</div></div><button class="del" data-x="${t.id}" aria-label="حذف">×</button></div>`).join(''):'<div class="empty">کاری نیست. یکی اضافه کن.</div>';
+$('#main').innerHTML=h;
+if(S.view=='cal')setFD(S.sel);else if(!$('#fy').dataset.t||$('#fy').dataset.v!=S.view){setFD(S.view=='all'?'':today);}
+$('#fy').dataset.t=1;$('#fy').dataset.v=S.view}
+function calHtml(){const[y,m]=S.cal,g=j2g(y,m,1),col=(new Date(Date.UTC(g[0],g[1]-1,g[2])).getUTCDay()+1)%7,n=mlen(y,m),today=now();
+let c=WD.map(w=>`<div class="w">${w}</div>`).join('')+'<div></div>'.repeat(col);
+for(let d=1;d<=n;d++){const s=jIso(y,m,d),has=S.tasks.some(t=>t.d==s&&!t.done);
+c+=`<button class="dy ${isHol(s)?'hol':''} ${s==today?'today':''} ${s==S.sel?'sel':''}" data-s="${s}">${fa(d)}${has?'<i></i>':''}</button>`}
+return`<div class="cal"><div class="ch"><button data-m="1" aria-label="ماه بعد">›</button><span>${MN[m-1]} ${fa(y)}</span><button data-m="-1" aria-label="ماه قبل">‹</button></div><div class="g">${c}</div></div>`}
+// ---- events ----
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+if(D.v){S.view=D.v}else if(D.p!==undefined){S.proj=D.p}
+else if(D.k){const t=S.tasks.find(t=>t.id==D.k);t.done=!t.done}
+else if(D.x){S.tasks=S.tasks.filter(t=>t.id!=D.x)}
+else if(D.s){S.sel=D.s}
+else if(D.m){let[y,m]=S.cal;m+=+D.m;if(m>12){m=1;y++}if(m<1){m=12;y--}S.cal=[y,m]}
+else return;save();render()});
+$('#np').onclick=()=>{const n=(prompt('نام پروژه جدید:')||'').trim();if(n&&!S.projects.includes(n)){S.projects.push(n);S.proj=n;save();render()}};
+$('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='planner-backup.json';a.click()};
+$('#im').onclick=()=>$('#fi').click();
+$('#fi').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(Array.isArray(d.tasks)){S=Object.assign(S,d);save();render()}}catch(x){alert('فایل پشتیبان معتبر نیست.')}};
+render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
